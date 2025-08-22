@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAK Municipality — SANAD</title>
+  <style>
+    body{margin:0;background:#f5f6f8;font-family:system-ui,Arial,sans-serif;color:#1b1b1b}
+    .wrap{max-width:760px;margin:24px auto;padding:0 16px}
+    .banner{background:#b91c1c;color:#fff;border-radius:18px;padding:18px 20px;display:flex;align-items:center;gap:14px}
+    .title{font-weight:700;font-size:20px}
+    .chat{background:#fff;border-radius:18px;padding:14px;margin-top:16px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+    .msgs{height:380px;overflow:auto;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+    .msg{display:flex;gap:10px;align-items:flex-start}
+    .msg .bubble{max-width:85%;padding:12px 14px;border-radius:14px;line-height:1.5}
+    .msg.user{justify-content:flex-end}
+    .msg.user .bubble{background:#b8860b;color:#fff;border-bottom-right-radius:6px}
+    .msg.bot .bubble{background:#f0f0f0;border-bottom-left-radius:6px}
+    .inputRow{display:flex;gap:10px;margin-top:12px}
+    input[type="text"]{flex:1;padding:14px 12px;border-radius:10px;border:1px solid #e5e7eb;font-size:15px;outline:none}
+    button{padding:0 18px;border:none;border-radius:10px;background:#b8860b;color:#fff;font-weight:600;cursor:pointer}
+    button:disabled{opacity:.6;cursor:not-allowed}
+    .hint{color:#6b7280;font-size:13px;margin-top:6px}
+    .thinking{opacity:.8;font-style:italic}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="banner">
+      <div class="title">RAK Municipality — SANAD</div>
+    </div>
+    <div class="chat">
+      <div id="msgs" class="msgs">
+        <div class="msg bot">
+          <div class="bubble">👋 مرحباً! اسأل عن أي خدمة لبلدية رأس الخيمة.</div>
+        </div>
+      </div>
+      <div class="inputRow">
+        <input id="inp" type="text" placeholder="اكتب سؤالك هنا…" />
+        <button id="send">إرسال</button>
+      </div>
+      <div class="hint">Powered by RAK MUN </div>
+    </div>
+  </div>
+<script>
+const msgs=document.getElementById('msgs');const inp=document.getElementById('inp');const btn=document.getElementById('send');
+function addMsg(role,html){const m=document.createElement('div');m.className=`msg ${role}`;const b=document.createElement('div');b.className='bubble';b.innerHTML=html;m.appendChild(b);msgs.appendChild(m);msgs.scrollTop=msgs.scrollHeight;}
+async function askEddy(prompt){const url='/.netlify/functions/ask-eddy';const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});if(!res.ok)throw new Error('Request failed');const data=await res.json();return data.answer||'No answer';}
+async function send(){const q=inp.value.trim();if(!q)return;addMsg('user',q);inp.value='';inp.focus();btn.disabled=true;const thinking=document.createElement('div');thinking.className='msg bot';thinking.innerHTML='<div class="bubble thinking">… جاري المعالجة</div>';msgs.appendChild(thinking);msgs.scrollTop=msgs.scrollHeight;try{const a=await askEddy(q);thinking.remove();addMsg('bot',sanitize(a));}catch(e){thinking.remove();addMsg('bot','⚠️ حدث خطأ.');console.error(e);}finally{btn.disabled=false;}}
+function sanitize(str){const div=document.createElement('div');div.textContent=str;return div.innerHTML.replace(/\n/g,'<br>');}
+btn.addEventListener('click',send);inp.addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+</script>
+</body>
+</html>
